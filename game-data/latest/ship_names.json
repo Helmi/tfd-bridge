@@ -1,6 +1,6 @@
 {
-  "game_version": "15.10.0.13533378",
-  "generated_at": "2026-11-05T16:46:13Z",
+  "game_version": "15.11.0.13699633",
+  "generated_at": "2026-12-04T07:51:19Z",
   "schema_version": "1.0",
   "ships": {
     "3246831056": {
@@ -133,6 +133,11 @@
       "index": "PRSC980",
       "short": "V. Monomakh"
     },
+    "3298768880": {
+      "full": "New Jersey BF",
+      "index": "PASB950",
+      "short": "New Jersey BF"
+    },
     "3309254640": {
       "full": "Wisconsin Golden",
       "index": "PASB940",
@@ -162,6 +167,11 @@
       "full": "Eiserner Kanzler",
       "index": "PGSB928",
       "short": "Eiserner Kanzler"
+    },
+    "3321837392": {
+      "full": "Nuit Polaire",
+      "index": "PFSB928",
+      "short": "Nuit Polaire"
     },
     "3330159920": {
       "full": "Oväsen",
@@ -268,6 +278,11 @@
       "index": "PFSB918",
       "short": "Flandre B"
     },
+    "3332323280": {
+      "full": "Lodestar",
+      "index": "PBSB918",
+      "short": "Lodestar"
+    },
     "3332323312": {
       "full": "AL Massachusetts",
       "index": "PASB918",
@@ -338,6 +353,11 @@
       "index": "PGSD910",
       "short": "Sharqi"
     },
+    "3340646384": {
+      "full": "Somers Golden",
+      "index": "PASD910",
+      "short": "Somers G"
+    },
     "3340678352": {
       "full": "Incheon B",
       "index": "PZSC910",
@@ -362,6 +382,16 @@
       "full": "Puerto Rico B",
       "index": "PASC910",
       "short": "Puerto Rico B"
+    },
+    "3340711376": {
+      "full": "Rodina Golden",
+      "index": "PRSB910",
+      "short": "Rodina G"
+    },
+    "3340711632": {
+      "full": "Tōgasa Golden",
+      "index": "PJSB910",
+      "short": "Tōgasa G"
     },
     "3340711728": {
       "full": "[Grosser Kurfürst]",
@@ -477,6 +507,11 @@
       "full": "AL Richelieu",
       "index": "PFSB908",
       "short": "AL Richelieu"
+    },
+    "3342809040": {
+      "full": "Tywysog Cymru",
+      "index": "PBSB908",
+      "short": "Tywysog Cymru"
     },
     "3342809072": {
       "full": "Kheper",
@@ -843,6 +878,11 @@
       "index": "PRSB739",
       "short": "Sov. Rossiya"
     },
+    "3521034224": {
+      "full": "Houston",
+      "index": "PASC738",
+      "short": "Houston"
+    },
     "3522049840": {
       "full": "Z-38",
       "index": "PGSD737",
@@ -887,6 +927,11 @@
       "full": "Red Hare",
       "index": "PZSD729",
       "short": "Red Hare"
+    },
+    "3530437936": {
+      "full": "Viking",
+      "index": "PWSD729",
+      "short": "Viking"
     },
     "3530470608": {
       "full": "Baotou",
@@ -1213,6 +1258,11 @@
       "index": "PWSB718",
       "short": "Turgut Reis"
     },
+    "3542037840": {
+      "full": "Marechal Deodoro",
+      "index": "PVSB718",
+      "short": "Deodoro"
+    },
     "3542038256": {
       "full": "Marcantonio Colonna",
       "index": "PISB718",
@@ -1447,6 +1497,11 @@
       "full": "Irresistible",
       "index": "PUSB710",
       "short": "Irresistible"
+    },
+    "3550426544": {
+      "full": "Glorioso",
+      "index": "PSSB710",
+      "short": "Glorioso"
     },
     "3550426576": {
       "full": "Sibir",

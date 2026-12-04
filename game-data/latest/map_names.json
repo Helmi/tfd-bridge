@@ -1,6 +1,6 @@
 {
-  "game_version": "15.10.0.13533378",
-  "generated_at": "2026-11-05T16:46:13Z",
+  "game_version": "15.11.0.13699633",
+  "generated_at": "2026-12-04T07:51:19Z",
   "maps": {
     "00_CO_ocean": "Ocean",
     "00_domination_test": "Test map",
@@ -46,6 +46,7 @@
     "54_Faroe": "The Faroe Islands",
     "55_Seychelles": "Seychelles",
     "56_AngelWings": "Sunset Isles",
+    "57_RioDeJaneiro": "Raider's Bay",
     "58_RidgeNew": "Mountain Range",
     "99_gamemode_test": "Game mode testing",
     "as01_bees_to_honey": "Archipelago of Heroes",
