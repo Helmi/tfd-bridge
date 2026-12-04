@@ -11,11 +11,10 @@ Versioning follows [SemVer](https://semver.org/).
 
 ---
 
-## [0.24.1] — 2026-11-23
+## [0.25.0] — 2026-12-04
 
-### Fixed
-- **Title bar stays on engine pages.** On the Battle Monitor and Result screens the TFD Bridge title bar could disappear and not come back. It now restores itself.
-- **Sharper ship names in videos and the RePlayer.** Map labels no longer show spiky outline artifacts on letters like V, A, M and N.
+### Added
+- **WoWS 15.11 support.** Replays from 15.11 decode without a version warning. Ship and map names include the 11 new ships.
 
 ## [0.24.1] — 2026-11-23
 
