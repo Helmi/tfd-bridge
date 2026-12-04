@@ -30,7 +30,7 @@ use wowsunpack::rpc::entitydefs::EntitySpec;
 // ── Known-good version set ─────────────────────────────────────────────────────
 
 /// Pairs (major, minor) for which the bundled constants + parser are confirmed good.
-const KNOWN_GOOD: &[(u32, u32)] = &[(15, 3), (15, 4), (15, 5), (15, 6), (15, 7), (15, 8), (15, 9), (15, 10)];
+const KNOWN_GOOD: &[(u32, u32)] = &[(15, 3), (15, 4), (15, 5), (15, 6), (15, 7), (15, 8), (15, 9), (15, 10), (15, 11)];
 
 // ── Output structs ─────────────────────────────────────────────────────────────
 
@@ -2821,12 +2821,17 @@ mod tests {
         let t153 = set.for_version(Some((15, 3))).unwrap();
         let t1510 = set.for_version(Some((15, 10))).unwrap();
         let t1511 = set.for_version(Some((15, 11))).unwrap();
+        let t1512 = set.for_version(Some((15, 12))).unwrap();
         let unknown = set.for_version(None).unwrap();
-        // <= 15.9 shares the 15.9 tables (loaded once); 15.10+ and unknown get 15.10.
+        // <= 15.9 shares the 15.9 tables (loaded once); 15.11+ and unknown get the newest.
         assert!(Arc::ptr_eq(&t159, &t153));
-        assert!(Arc::ptr_eq(&t1510, &t1511));
-        assert!(Arc::ptr_eq(&t1510, &unknown));
+        assert!(Arc::ptr_eq(&t1511, &t1512));
+        assert!(Arc::ptr_eq(&t1511, &unknown));
         assert!(!Arc::ptr_eq(&t159, &t1510));
+        assert!(!Arc::ptr_eq(&t1510, &t1511));
+        // 15.11 kept the 15.10 results layout.
+        assert_eq!(t1511.public_indices, t1510.public_indices);
+        assert_eq!(t1511.private_results, t1510.private_results);
         // 15.10 inserted 12 CLIENT_PUBLIC_RESULTS fields and 2 PLAYER_PRIVATE_RESULTS.
         assert_eq!(t1510.public_indices.len(), t159.public_indices.len() + 12);
         assert_eq!(t1510.private_results.len(), t159.private_results.len() + 2);
@@ -4292,11 +4297,11 @@ mod tests {
             "privateDataList": []
         });
         let inner_str = serde_json::to_string(&inner).unwrap();
-        // clientVersionFromExe "15,11,0,1" → short "15.11" — a future version NOT in
-        // KNOWN_GOOD → should warn. (15.3–15.10 are all known-good now.)
+        // clientVersionFromExe "15,12,0,1" → short "15.12" — a future version NOT in
+        // KNOWN_GOOD → should warn. (15.3–15.11 are all known-good now.)
         // mapName "spaces/23_Shards" → map_name should be "23_Shards" (strip prefix).
         // matchGroup "ranked" → match_group should be Some("ranked").
-        let meta_line = r#"{"matchGroup":"ranked","clientVersionFromExe":"15,11,0,1","mapName":"spaces/23_Shards"}"#;
+        let meta_line = r#"{"matchGroup":"ranked","clientVersionFromExe":"15,12,0,1","mapName":"spaces/23_Shards"}"#;
         let jsonl = format!(
             "{meta_line}\n{{\"packet_type\":34,\"clock\":1.0,\"payload\":{{\"BattleResults\":{inner_str:?}}}}}"
         );
@@ -4314,7 +4319,7 @@ mod tests {
         );
         assert_eq!(
             data.meta.game_version_short,
-            Some("15.11".into()),
+            Some("15.12".into()),
             "game_version_short must be parsed from clientVersionFromExe"
         );
         assert_eq!(
@@ -4322,13 +4327,13 @@ mod tests {
             Some("ranked".into()),
             "match_group must be taken from meta matchGroup"
         );
-        // 15.11 is not in KNOWN_GOOD → must have a stale-version warning.
+        // 15.12 is not in KNOWN_GOOD → must have a stale-version warning.
         assert!(
             !data.meta.warnings.is_empty(),
-            "stale version 15.11 must produce a warning"
+            "stale version 15.12 must produce a warning"
         );
         assert!(
-            data.meta.warnings.iter().any(|w| w.contains("15.11")),
+            data.meta.warnings.iter().any(|w| w.contains("15.12")),
             "warning must mention the version; got: {:?}",
             data.meta.warnings
         );
