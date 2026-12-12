@@ -11,6 +11,11 @@ Versioning follows [SemVer](https://semver.org/).
 
 ---
 
+## [0.25.1] — 2026-12-12
+
+### Added
+- **Open folder.** The RePlayer export dialog and Recent exports open the render folder in Explorer.
+
 ## [0.25.0] — 2026-12-04
 
 ### Added
