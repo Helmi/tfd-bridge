@@ -626,6 +626,7 @@ fn handle_requests(
                 p if p == "/v1/render/jobs" || p.starts_with("/v1/render/jobs/") =>
                     render_routes::post(&mut request, replays_dir, player, port, p),
                 "/player/api/render" => handle_player_render_save(&mut request, &path, player),
+                "/player/api/open-renders" => handle_open_renders(&request, player),
                 _ => make_json_response(StatusCode(404), r#"{"error":"not found"}"#, None),
             };
             let response = attach_cors(response, cors_origin.as_deref());
@@ -1229,6 +1230,37 @@ fn render_output_dir() -> PathBuf {
     base.join("TFD Bridge Renders")
 }
 
+/// True when the request comes from the player page itself (Origin == the bridge's own loopback origin).
+fn is_same_origin_player(request: &tiny_http::Request) -> bool {
+    let host = request.headers().iter().find(|h| h.field.equiv("Host")).map(|h| h.value.as_str());
+    let origin = request.headers().iter().find(|h| h.field.equiv("Origin")).map(|h| h.value.as_str());
+    host.zip(origin).is_some_and(|(host, origin)| origin == format!("http://{host}"))
+}
+
+/// POST /player/api/open-renders — opens the render folder in Explorer.
+/// Same-origin player only; engine pages cannot trigger it.
+fn handle_open_renders(request: &tiny_http::Request, player: Option<&Arc<PlayerState>>) -> Response<std::io::Cursor<Vec<u8>>> {
+    if player.is_none() {
+        return make_json_response(StatusCode(404), r#"{"error":"not found"}"#, None);
+    }
+    if !is_same_origin_player(request) {
+        return make_json_response(StatusCode(403), r#"{"error":"same-origin player required"}"#, None);
+    }
+    let dir = render_output_dir();
+    if let Err(e) = std::fs::create_dir_all(&dir) {
+        log::warn!("open-renders: cannot create {}: {e}", dir.display());
+        return make_json_response(StatusCode(500), r#"{"error":"folder unavailable"}"#, None);
+    }
+    // explorer.exe exits with 1 even on success, so only a failed spawn is an error.
+    match std::process::Command::new("explorer.exe").arg(&dir).spawn() {
+        Ok(_) => make_json_response(StatusCode(204), "", None),
+        Err(e) => {
+            log::warn!("open-renders: explorer failed: {e}");
+            make_json_response(StatusCode(500), r#"{"error":"explorer failed"}"#, None)
+        }
+    }
+}
+
 /// POST /player/api/render?name=<file>.mp4 — persist an mp4 the player rendered
 /// in the webview. Same-origin loopback only (the player and this endpoint share
 /// the bridge origin, so no CORS preflight). Writes to `render_output_dir()` and
@@ -1242,9 +1274,7 @@ fn handle_player_render_save(
     if player.is_none() {
         return make_json_response(StatusCode(404), r#"{"error":"not found"}"#, None);
     }
-    let host = request.headers().iter().find(|h| h.field.equiv("Host")).map(|h| h.value.as_str());
-    let origin = request.headers().iter().find(|h| h.field.equiv("Origin")).map(|h| h.value.as_str());
-    if !host.zip(origin).is_some_and(|(host, origin)| origin == format!("http://{host}")) {
+    if !is_same_origin_player(request) {
         return make_json_response(StatusCode(403), r#"{"error":"same-origin player required"}"#, None);
     }
     // Extract + sanitise the ?name= query into a bare, safe *.mp4 basename.
@@ -3136,6 +3166,17 @@ mod tests {
             let status: u16 = response.split_whitespace().nth(1).unwrap().parse().unwrap();
             assert_eq!(status, expected, "{response}");
         }
+        bridge.stop();
+    }
+
+    #[test]
+    fn open_renders_rejects_engine_and_missing_origin() {
+        let tmp = TempDir::new().unwrap();
+        let bridge = start_bridge_with_player(&tmp, tmp.path());
+        let url = format!("http://127.0.0.1:{}/player/api/open-renders", bridge.port());
+        let engine = ureq::post(&url).set("Origin", "https://engine.tfd.rocks").call().unwrap_err();
+        assert!(matches!(engine, ureq::Error::Status(403, _)));
+        assert!(matches!(ureq::post(&url).call().unwrap_err(), ureq::Error::Status(403, _)));
         bridge.stop();
     }
 

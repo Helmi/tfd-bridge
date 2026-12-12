@@ -3,6 +3,7 @@ import {CODEC_LABELS, CODEC_ORDER, detectEncoderSupport, type EncoderChoice, typ
 import {BITRATE_OPTIONS_MBPS, estimateBatchBytes, estimateLocalVideo, formatFileSize, FPS_OPTIONS, loadVideoDefault, RESOLUTION_LABELS, RESOLUTION_OPTIONS, saveVideoDefault, SPEED_OPTIONS, type LocalVideoSettings} from '../video/renderSettings';
 import {loadExportHistory, sizeFactor} from '../video/exportHistory';
 import {ExportHistoryDialog} from './ExportHistoryDialog';
+import {canOpenRendersFolder, openRendersFolder} from '../video/openRenders';
 import './render-dialog.css';
 
 const ENCODERS: EncoderChoice[] = ['gpu', 'cpu'];
@@ -97,6 +98,7 @@ export function VideoSettingsDialog({batchCount, batchDurations, duration, onClo
       <div className="video-footer-actions">
         <button type="button" className="video-default-button" onClick={() => setSaved(saveVideoDefault(settings))}>{saved ? 'Saved as default' : 'Save as my default'}</button>
         {history.length > 0 && <button type="button" className="video-default-button" onClick={() => setHistoryOpen(true)}>Recent exports ({history.length})</button>}
+        {canOpenRendersFolder && <button type="button" className="video-default-button" onClick={openRendersFolder}>Open folder</button>}
       </div>
       <div className="video-footer-actions"><button type="button" onClick={onClose}>Cancel</button><button type="button" className="video-start-button" onClick={() => onRender({...settings, mapSupersampling: true})}>Render & save</button></div>
     </div>
