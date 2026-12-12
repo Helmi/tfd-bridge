@@ -11,6 +11,11 @@ Versioning follows [SemVer](https://semver.org/).
 
 ---
 
+## [0.25.2] — 2026-12-12
+
+### Changed
+- **Tidier export dialog.** The summary line shows where videos are saved, with an Open button. Save as default and Recent are now icon buttons.
+
 ## [0.25.1] — 2026-12-12
 
 ### Added
