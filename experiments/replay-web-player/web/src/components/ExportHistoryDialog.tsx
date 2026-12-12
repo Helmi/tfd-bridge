@@ -1,6 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {formatExportRow, type ExportHistoryEntry} from '../video/exportHistory';
 import {canOpenRendersFolder, openRendersFolder} from '../video/openRenders';
+import {Icon} from './icons';
 import './render-dialog.css';
 
 const COLUMNS: [string, boolean][] = [['When', false], ['Replay', false], ['Format', false], ['Encoder', false], ['Bitrate', false], ['Speed', false], ['Video', true], ['Render', true], ['FPS', true], ['Size', true]];
@@ -36,7 +37,7 @@ export function ExportHistoryDialog({entries, onClose}: {entries: ExportHistoryE
       </table>
     </div>
     <div className="render-dialog-footer">
-      <div className="video-footer-actions">{canOpenRendersFolder && <button type="button" className="video-default-button" onClick={openRendersFolder}>Open folder</button>}</div>
+      <div className="video-footer-actions">{canOpenRendersFolder && <button type="button" className="video-tool-button" onClick={openRendersFolder}><Icon name="folder"/>Open folder</button>}</div>
       <button type="button" onClick={onClose}>Close</button>
     </div>
   </dialog>;

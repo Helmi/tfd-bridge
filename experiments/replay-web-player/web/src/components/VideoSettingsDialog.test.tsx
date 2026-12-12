@@ -23,7 +23,7 @@ describe('VideoSettingsDialog layout', () => {
     const markup = renderToStaticMarkup(<VideoSettingsDialog duration={754} onClose={() => {}} onRender={() => {}}/>);
     for (const label of ['Resolution', 'Frame rate', 'Codec', 'Bitrate', 'Battle speed']) expect(markup).toContain(`role="group" aria-label="${label}"`);
     expect(markup).toContain('Save your replay');
-    expect(markup).toContain('Save as my default');
+    expect(markup).toContain('Save as default');
     expect(markup).toContain('Render &amp; save');
   });
   it('shows nothing from the removed parts', () => {
@@ -203,7 +203,7 @@ describe('Recent exports button and history view', () => {
     vi.stubGlobal('localStorage', {getItem: () => {throw new Error('blocked');}, setItem: () => {}});
     expect(open()).not.toContain('Recent exports');
   });
-  it('shows the button with the count next to "Save as my default" and no history list', () => {
+  it('shows the button with the count next to "Save as default" and no history list', () => {
     const storage = memory();
     vi.stubGlobal('localStorage', storage);
     fill(storage, 6);
@@ -214,7 +214,7 @@ describe('Recent exports button and history view', () => {
       expect(markup).not.toContain('<li>');
       expect(markup).not.toContain('Ship 6');
       expect(markup).not.toContain('export-history-dialog');
-      expect(markup.indexOf('Save as my default')).toBeLessThan(markup.indexOf('Recent exports (6)'));
+      expect(markup.indexOf('Save as default')).toBeLessThan(markup.indexOf('Recent exports (6)'));
       expect(markup.indexOf('Recent exports (6)')).toBeLessThan(markup.indexOf('Render &amp; save'));
     }
   });
