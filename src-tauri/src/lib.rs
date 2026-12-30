@@ -1577,6 +1577,21 @@ mod tests {
         assert_eq!(replay_player_url(43211, None).unwrap().as_str(), "http://127.0.0.1:43211/player/");
     }
 
+    /// The engine sends `encodeURIComponent(name)`; the name must survive both hops.
+    #[test]
+    fn replay_name_survives_the_sentinel_round_trip() {
+        for (encoded, name) in [
+            ("15.11.0.0%2Fa_b.wowsreplay", "15.11.0.0/a_b.wowsreplay"),
+            ("15.11.0.0%2FMy%20battle%20%2B%20caf%C3%A9%20%26%20%E6%88%A6.wowsreplay", "15.11.0.0/My battle + café & 戦.wowsreplay"),
+        ] {
+            let sentinel = tauri::Url::parse(&format!("https://engine.tfd.rocks{SENTINEL_PLAYER}?replay={encoded}")).unwrap();
+            let got = sentinel.query_pairs().find(|(k, _)| k == "replay").unwrap().1.into_owned();
+            assert_eq!(got, name);
+            let player = replay_player_url(43210, Some(&got)).unwrap();
+            assert_eq!(player.query_pairs().next().unwrap().1, name);
+        }
+    }
+
     #[test]
     fn replay_player_url_drops_bad_names() {
         for bad in ["", "../x.wowsreplay", "a/../../x.wowsreplay", "/abs.wowsreplay", "C:\\x.wowsreplay", "x.txt", "a\nb.wowsreplay"] {
