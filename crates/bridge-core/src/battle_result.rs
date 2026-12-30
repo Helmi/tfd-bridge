@@ -1481,8 +1481,9 @@ fn extract_builds(
     }
 
     // Join: arena roster ← vehicle facts, with arena-state fallbacks.
-    let to_ids = |v: &[GameParamId]| -> Vec<i64> {
+    let to_ids = |v: &[Option<GameParamId>]| -> Vec<i64> {
         v.iter()
+            .flatten()
             .map(|id| id.raw() as i64)
             .filter(|&x| x != 0)
             .collect()
@@ -1494,7 +1495,7 @@ fn extract_builds(
         // state's shipConfigDump (present even for never-observed enemies).
         let cfg: Option<ShipConfig> = f
             .map(|f| f.ship_config.clone())
-            .filter(|c| c.ship_params_id().raw() != 0)
+            .filter(|c| c.ship_params_id().is_some_and(|id| id.raw() != 0))
             .or_else(|| {
                 seed.config_dump
                     .as_deref()
@@ -1504,7 +1505,8 @@ fn extract_builds(
 
         let crew = f.map(|f| &f.crew);
         let commander_id = crew
-            .map(|c| c.params_id().raw() as i64)
+            .and_then(|c| c.params_id())
+            .map(|id| id.raw() as i64)
             .filter(|&x| x != 0)
             .unwrap_or(seed.commander_id);
 
@@ -1529,7 +1531,7 @@ fn extract_builds(
         out.insert(
             db_id,
             RawBuild {
-                ship_id: cfg.ship_params_id().raw() as i64,
+                ship_id: cfg.ship_params_id().map_or(0, |id| id.raw() as i64),
                 modules: to_ids(cfg.units()),
                 upgrades: to_ids(cfg.modernization()),
                 consumables: to_ids(cfg.abilities()),

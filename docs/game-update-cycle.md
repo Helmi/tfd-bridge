@@ -27,7 +27,7 @@ It never commits, pushes, or edits Rust/TS code. When nothing changed in the gam
 1. Review the diff of `src-tauri/resources/*.json` and `game-data/` and commit it.
 2. Constants warning? Re-check the battle-result decoder before shipping.
 3. Bump the wows-toolkit pin in `crates/bridge-core/Cargo.toml` and `crates/scene-export/Cargo.toml` (one rev for both). Update `docs/wows-toolkit-rev.md`.
-4. Add the new `<major>.<minor>` to `KNOWN_GOOD` in `crates/bridge-core/src/battle_result.rs`, after a decode sweep on replays recorded with the new client.
+4. Add the new `<major>.<minor>` to `KNOWN_GOOD` in `crates/bridge-core/src/battle_result.rs`, after a decode sweep on replays recorded with the new client. Check that every player in `/result` has a `build`: a failed build extraction still returns 200.
 5. Refresh the Dropbox `wows-assets` subset.
 6. Tell the Engine and recorder agents (Dropbox `.agents/`).
 7. Update `WANT_VERSIONS` in the private xp-analysis pipeline (`private-sync/notes/xp-analysis/`). That pipeline is not part of this script.

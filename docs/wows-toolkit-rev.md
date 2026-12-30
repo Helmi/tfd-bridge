@@ -18,13 +18,13 @@ transitive deps (`pickled`, `bevy_ecs`, …). They **must** be pinned to the sam
 `wows_replays` in the tree, which then force a single incompatible `pickled`
 version onto one of them and fail to build.
 
-**Current rev: `6e1973e3c225f2e95859bb7d35968f87d1345466`** — landaire main
-`6e1973e3` (2026-10-09), mirrored as branch `tfd-bridge/upstream-6e1973e3` on
+**Current rev: `d588e2016ad5ba0e0e367b5834dc09c9d227f214`** — landaire main
+`d588e201` (2026-12-29), mirrored as branch `tfd-bridge/upstream-d588e201` on
 `Helmi/wows-toolkit`. Upstream force-pushes `main`, so every pin gets its own
 `tfd-bridge/upstream-<shortsha>` branch in the fork; the fork then serves the
 commit regardless of upstream reachability. (GitHub fork networks also serve
 upstream commits by SHA, which is what Cargo resolves against until the branch
-exists.) Previous rev `b6a52397` (branch `tfd-bridge/upstream-b6a52397`).
+exists.) Previous rev `6e1973e3` (branch `tfd-bridge/upstream-6e1973e3`).
 
 > **Upstream force-pushed `main`** (observed 2026-08-16:
 > `f3283972...040548ef main -> origin/main (forced update)`; by 2026-09-30
@@ -36,9 +36,9 @@ exists.) Previous rev `b6a52397` (branch `tfd-bridge/upstream-b6a52397`).
 
 **Build requirements at this rev:**
 
-- `rustc >= 1.97` (upstream `rust-version`, edition 2024). CI uses
+- `rustc >= 1.100` (upstream `rust-version`, edition 2024). CI uses
   `dtolnay/rust-toolchain@stable`, so it follows; local toolchains older than
-  that fail with a plain "requires rustc 1.97" error. `src-tauri`'s own
+  that fail with a plain "requires rustc 1.100" error. `src-tauri`'s own
   `rust-version = "1.77.2"` is therefore stale metadata.
 - **Windows: `git config --global core.longpaths true`.** Upstream vendors a
   Buck `prelude/` with paths far beyond `MAX_PATH`; without the setting Cargo's
@@ -51,6 +51,16 @@ commit; the fork is not pinned for any special reason and can track upstream.
 
 ## History
 
+- Bumped to `d588e201` (landaire main, 2026-12-29) on 2026-12-30. **Restores
+  player builds**: at `6e1973e3`, 15.10 and 15.11 battle results had no `build`
+  for any player. Many upstream accessors now return `Option` instead of a
+  default; we keep the old neutral values, so the output schema is unchanged.
+  Compared with 0.25.2 on 16 replays (5x 15.11, 11x 15.10): `build` present for
+  349/349 players (was 0), ship ids match, division labels restored, 40
+  consumable events have real names (were `65`, `All`, `Any`, `Special`), rest
+  identical apart from float rounding. Workspace tests pass without warnings.
+  Crate versions: `wows-battle-world` 0.16.0, `wows_minimap_renderer` 0.42.0,
+  `wows_replays` 0.49.0, `wowsunpack` 0.48.0.
 - Bumped to `6e1973e3` (landaire main, 2026-10-09) on 2026-10-10 — **WoWS 15.9 broke the
   RePlayer roster.** 15.9 inserted `shipFrags` into the player/bot vehicle
   data, shifting `shipId` / `shipParamsId` / `skinId` (and bots' `teamId`).

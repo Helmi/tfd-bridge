@@ -84,14 +84,14 @@ pub(crate) fn resolve(
     let props = view.vehicle_props(entity);
     let players = view.player_entities();
     let ship_id = props
-        .map(|p| p.ship_config().ship_params_id())
+        .and_then(|p| p.ship_config().ship_params_id())
         .or_else(|| players.get(&entity).map(|p| p.vehicle().id()))?;
     let ship = metadata.game_param_by_id(ship_id)?;
     let vehicle = ship.vehicle()?;
     let equipped: Vec<String> = props
         .into_iter()
         .flat_map(|p| p.ship_config().abilities())
-        .filter_map(|id| metadata.game_param_by_id(*id).map(|p| p.name().to_owned()))
+        .filter_map(|id| metadata.game_param_by_id((*id)?).map(|p| p.name().to_owned()))
         .collect();
     let mut candidates = Vec::new();
     for slot in vehicle.abilities().into_iter().flatten() {

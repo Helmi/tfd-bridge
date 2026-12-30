@@ -641,7 +641,7 @@ impl<'a> SceneCollector<'a> {
                         .map(|vehicle| vehicle.level())
                         .filter(|level| (1..=11).contains(level)),
                     species,
-                    max_hp: state.max_health() as f32,
+                    max_hp: state.max_health().unwrap_or(0) as f32,
                 },
             );
         }
@@ -695,7 +695,7 @@ impl<'a> SceneCollector<'a> {
             let vehicle = props.get(&entity_id).copied();
             let previous = self.ships.get(&entity.id).and_then(|track| track.last());
             let max_hp = vehicle
-                .map(|v| v.max_health())
+                .and_then(|v| v.max_health())
                 .filter(|v| *v > 0.0)
                 .unwrap_or(entity.max_hp.max(1.0));
             let hp = vehicle
@@ -775,7 +775,7 @@ impl<'a> SceneCollector<'a> {
                 y: point.map(|p| p.y),
                 radius: self
                     .map_info
-                    .world_distance_to_minimap(cap.radius, MINIMAP_SIZE)
+                    .world_distance_to_minimap(cap.radius.unwrap_or(0.0), MINIMAP_SIZE)
                     / MINIMAP_SIZE as f32,
                 owner_team_id: cap.team_id.to_string(),
                 invader_team_id: cap.invader_team.to_string(),
@@ -811,11 +811,12 @@ impl<'a> SceneCollector<'a> {
             let marker_name = zone.drop_params_id.and_then(|params_id| {
                 let param = GameParamProvider::game_param_by_id(self.metadata, params_id)?;
                 let drop = param.drop_data()?;
-                Some(if zone.team_id >= 0 {
-                    drop.marker_name_active().to_string()
+                if zone.team_id >= 0 {
+                    drop.marker_name_active()
                 } else {
-                    drop.marker_name_inactive().to_string()
-                })
+                    drop.marker_name_inactive()
+                }
+                .map(str::to_string)
             });
             let sample = BuffSample {
                 t: now,
@@ -824,7 +825,7 @@ impl<'a> SceneCollector<'a> {
                 y: point.y,
                 radius: self
                     .map_info
-                    .world_distance_to_minimap(zone.radius, MINIMAP_SIZE)
+                    .world_distance_to_minimap(zone.radius.unwrap_or(0.0), MINIMAP_SIZE)
                     / MINIMAP_SIZE as f32,
                 active: zone.is_active,
                 activation_at: self.buff_activation_at.get(&id).copied(),
@@ -1004,7 +1005,7 @@ impl<'a> SceneCollector<'a> {
             .and_then(|param| {
                 param
                     .drop_data()
-                    .map(|drop| drop.marker_name_active().to_string())
+                    .and_then(|drop| drop.marker_name_active().map(str::to_string))
             });
             self.pickups.push(PickupEvent {
                 t: now,
@@ -1074,7 +1075,7 @@ impl<'a> SceneCollector<'a> {
                 GameParamProvider::game_param_by_id(self.metadata, active.salvo.params_id)
                     .and_then(|param| {
                         param.projectile().map(|projectile| {
-                            AmmoType::from_game_str(projectile.ammo_type())
+                            AmmoType::from_game_str(projectile.ammo_type().unwrap_or(""))
                                 .display_name()
                                 .to_string()
                         })
@@ -1146,9 +1147,9 @@ impl<'a> SceneCollector<'a> {
         for kill in kills.iter().skip(self.seen_kills) {
             self.kills.push(KillEvent {
                 t: ms(kill.clock),
-                killer_id: kill.killer.to_string(),
+                killer_id: kill.killer.map_or_else(|| "0".to_string(), |id| id.to_string()),
                 victim_id: kill.victim.to_string(),
-                cause: format!("{:?}", kill.cause),
+                cause: kill.cause.as_ref().map_or_else(|| "Unknown".to_string(), |cause| format!("{cause:?}")),
             });
         }
         self.seen_kills = kills.len();
@@ -1202,7 +1203,7 @@ impl<'a> SceneCollector<'a> {
                 GameParamProvider::game_param_by_id(self.metadata, salvo.params_id).and_then(
                     |param| {
                         param.projectile().map(|projectile| {
-                            AmmoType::from_game_str(projectile.ammo_type())
+                            AmmoType::from_game_str(projectile.ammo_type().unwrap_or(""))
                                 .display_name()
                                 .to_string()
                         })
@@ -1231,7 +1232,7 @@ impl<'a> SceneCollector<'a> {
                 active: true,
                 radius: self
                     .map_info
-                    .world_distance_to_minimap(screen.radius.value(), MINIMAP_SIZE)
+                    .world_distance_to_minimap(screen.radius.map_or(0.0, |r| r.value()), MINIMAP_SIZE)
                     / MINIMAP_SIZE as f32,
                 points: screen
                     .points
@@ -1356,7 +1357,7 @@ impl<'a> SceneCollector<'a> {
             .species()
             .and_then(|recognized| recognized.known().cloned());
         let aircraft = param.aircraft();
-        let ammo_type = aircraft.map(|a| a.ammo_type()).unwrap_or("");
+        let ammo_type = aircraft.and_then(|a| a.ammo_type()).unwrap_or("");
         let category = aircraft
             .map(|a| a.effective_category(species.as_ref()))
             .unwrap_or(PlaneCategory::Consumable);
@@ -1440,7 +1441,7 @@ impl<'a> SceneCollector<'a> {
                     t: activated_ms,
                     ship_id: entity_id.to_string(),
                     name,
-                    duration_ms: (f64::from(activation.duration) * 1_000.0).round() as i64,
+                    duration_ms: (activation.duration.map_or(0.0, |s| f64::from(s.value())) * 1_000.0).round() as i64,
                     visual: activation.consumable.known().and_then(|kind| consumables::resolve(self.metadata, view, entity_id, *kind, self.version, &self.map_info)),
                 });
             }
