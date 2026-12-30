@@ -11,6 +11,15 @@ Versioning follows [SemVer](https://semver.org/).
 
 ---
 
+## [0.26.0] — 2026-12-30
+
+### Added
+- **Open a battle directly in the RePlayer.** The bridge accepts links to a single battle, so the Battle Monitor can offer a one-click button on the post-battle screen. The button arrives with a Battle Monitor update.
+
+### Fixed
+- **Ship builds are back.** Post-battle data for 15.10 and 15.11 battles includes modules, upgrades, consumables and captain skills again.
+- **RePlayer details.** Division labels show again, and some consumables no longer appear as "65" or "All".
+
 ## [0.25.2] — 2026-12-12
 
 ### Changed
