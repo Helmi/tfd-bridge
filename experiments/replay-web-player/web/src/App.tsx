@@ -9,6 +9,7 @@ import { type LocalVideoSettings } from './video/renderSettings';
 import { sampleScene } from './data/sampleScene';
 import { fetchBridgeScene, listBridgeReplays } from './engine/bridgeApi';
 import { loadReplayScene } from './engine/importScene';
+import { linkedReplayName } from './linkedReplay';
 import { renderAndSave, webCodecsAvailable, type RenderProgress } from './video/encodeMp4';
 import { renderInBridge } from './video/bridgeRender';
 import { exportAndRecord, recordExport } from './video/exportHistory';
@@ -72,13 +73,15 @@ export function App() {
   // The bridge opens on NO scene and shows the picker straight away (no
   // synthetic/dummy battle). The vite-dev experiment keeps its sample scene.
   const [scene, setScene] = useState<ReplayScene | null>(isBridge ? null : sampleScene);
+  const [linkedReplay] = useState(() => (isBridge ? linkedReplayName(location.search) : undefined));
+  const [linkedLoading, setLinkedLoading] = useState(Boolean(linkedReplay));
   const [localReplays, setLocalReplays] = useState<LocalReplaySummary[]>([]);
   const [replaysTotal, setReplaysTotal] = useState(0);
   // The bridge opens straight into the picker, so it starts in a loading state.
   const [listLoading, setListLoading] = useState(isBridge);
   const [loadingMore, setLoadingMore] = useState(false);
   const [listError, setListError] = useState<string>();
-  const [pickerOpen, setPickerOpen] = useState(isBridge);
+  const [pickerOpen, setPickerOpen] = useState(isBridge && !linkedReplay);
   const [loadingReplayId, setLoadingReplayId] = useState<string>();
   const [localReplayName, setLocalReplayName] = useState<string>();
   const [replayError, setReplayError] = useState<string>();
@@ -114,6 +117,26 @@ export function App() {
     setBatchRun(undefined);
     setPickerKey((key) => key + 1); // remount the picker: selection mode off
   };
+
+  useEffect(() => {
+    if (!linkedReplay) return;
+    let live = true;
+    // Drop the parameter so a reload or "Choose replay" does not reopen it.
+    history.replaceState(history.state, '', location.pathname + location.hash);
+    fetchBridgeScene(linkedReplay)
+      .then((linked) => {
+        if (!live) return;
+        setScene(linked);
+        setLocalReplayName(linkedReplay);
+      })
+      .catch((reason) => {
+        if (!live) return;
+        setReplayError(`That battle could not be opened: ${reason instanceof Error ? reason.message : String(reason)}`);
+        setPickerOpen(true);
+      })
+      .finally(() => { if (live) setLinkedLoading(false); });
+    return () => { live = false; };
+  }, [linkedReplay]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -224,8 +247,14 @@ export function App() {
           </header>
           <div className="empty-hero">
             <BrandLogo size={44} />
-            <p>Choose a replay from your folder to begin.</p>
-            <button className="choose-replay-button" onClick={() => setPickerOpen(true)}>Choose replay</button>
+            {linkedLoading ? (
+              <p className="empty-loading" role="status">Loading the battle…</p>
+            ) : (
+              <>
+                <p>Choose a replay from your folder to begin.</p>
+                <button className="choose-replay-button" onClick={() => setPickerOpen(true)}>Choose replay</button>
+              </>
+            )}
           </div>
         </main>
       )}

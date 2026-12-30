@@ -1031,13 +1031,12 @@ pub(crate) fn open_profile_window(app: &AppHandle, url: &str) {
 /// `monitor-embed` `on_navigation` hook governs where the main window may go
 /// (it never captures loopback as the Settings return-target, and treats the
 /// loopback `__tfd_dashboard` sentinel exactly like the engine one).
-pub(crate) fn navigate_to_replay_player(app: &AppHandle, port: u16) {
+pub(crate) fn navigate_to_replay_player(app: &AppHandle, port: u16, replay: Option<&str>) {
     let Some(win) = app.get_webview_window("main") else {
         log::error!("navigate_to_replay_player: main window missing");
         return;
     };
-    let url = format!("http://127.0.0.1:{port}/player/");
-    let parsed = match tauri::Url::parse(&url) {
+    let parsed = match replay_player_url(port, replay) {
         Ok(u) => u,
         Err(e) => {
             log::error!("navigate_to_replay_player: URL parse failed: {e}");
@@ -1050,6 +1049,34 @@ pub(crate) fn navigate_to_replay_player(app: &AppHandle, port: u16) {
     }
     let _ = win.show();
     let _ = win.set_focus();
+}
+
+/// A replay name the RePlayer may be asked to open from a link: a relative
+/// `.wowsreplay` path inside the replays folder, as `/v1/replays` lists it
+/// (`15.11.0.0/20261226_210626_….wowsreplay`). Anything else opens the picker.
+/// The scene route checks the path again; this only keeps junk out of the URL.
+fn valid_replay_link_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 260
+        && name.to_ascii_lowercase().ends_with(".wowsreplay")
+        && !name.starts_with(['/', '\\'])
+        && !name.contains(':')
+        && !name.chars().any(char::is_control)
+        && !name.split(['/', '\\']).any(|part| part == "..")
+}
+
+/// `/player/`, plus `?replay=<name>` when a valid replay name is given.
+fn replay_player_url(port: u16, replay: Option<&str>) -> Result<tauri::Url, String> {
+    let mut url = tauri::Url::parse(&format!("http://127.0.0.1:{port}/player/"))
+        .map_err(|e| e.to_string())?;
+    match replay {
+        Some(name) if valid_replay_link_name(name) => {
+            url.query_pairs_mut().append_pair("replay", name);
+        }
+        Some(name) => log::warn!("player link: ignoring invalid replay name {name:?}"),
+        None => {}
+    }
+    Ok(url)
 }
 
 /// Label for the disabled tray version item, e.g. "TFD Bridge v0.2.4".
@@ -1185,7 +1212,16 @@ pub fn run() {
                                 // (no remote IPC). Same logic the local dashboard's
                                 // direct invoke uses; cancel the sentinel navigation
                                 // so the monitor page stays mounted.
-                                commands::open_replay_player(webview.app_handle().clone());
+                                // `?replay=<name>` opens that battle straight away
+                                // (Battle Monitor's post-battle "Open in RePlayer").
+                                let replay = url
+                                    .query_pairs()
+                                    .find(|(k, _)| k == "replay")
+                                    .map(|(_, v)| v.into_owned());
+                                commands::open_replay_player_at(
+                                    webview.app_handle().clone(),
+                                    replay.as_deref(),
+                                );
                                 return false;
                             }
                             _ => {}
@@ -1530,6 +1566,24 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replay_player_url_carries_a_valid_replay() {
+        let name = "15.11.0.0/20261226_210626_PRSB720-Rodina_25_sea_hope.wowsreplay";
+        let url = replay_player_url(43210, Some(name)).unwrap();
+        assert_eq!(url.path(), "/player/");
+        let got: Vec<_> = url.query_pairs().map(|(k, v)| (k.into_owned(), v.into_owned())).collect();
+        assert_eq!(got, vec![("replay".to_string(), name.to_string())]);
+        assert_eq!(replay_player_url(43211, None).unwrap().as_str(), "http://127.0.0.1:43211/player/");
+    }
+
+    #[test]
+    fn replay_player_url_drops_bad_names() {
+        for bad in ["", "../x.wowsreplay", "a/../../x.wowsreplay", "/abs.wowsreplay", "C:\\x.wowsreplay", "x.txt", "a\nb.wowsreplay"] {
+            assert_eq!(replay_player_url(43210, Some(bad)).unwrap().query(), None, "{bad:?}");
+        }
+        assert!(valid_replay_link_name("20261226_210626_X.WOWSREPLAY"));
+    }
 
     /// Verify the pref-parsing logic: None → false (absent key parses to off;
     /// fresh installs get launch-on-login via the pre-checked onboarding option).

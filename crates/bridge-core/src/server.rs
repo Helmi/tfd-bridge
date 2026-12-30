@@ -721,6 +721,11 @@ fn handle_health(decode_ctx: Option<&Arc<DecodeContext>>, player: Option<&Arc<Pl
     if decode_ctx.is_some() {
         caps.push("battle-result-v1".to_string());
     }
+    if player.is_some() {
+        // `/player/?replay=<name>` (and the app's `/__tfd_replay_player?replay=`
+        // sentinel) opens that battle directly instead of the picker.
+        caps.push("replayer-open-v1".to_string());
+    }
     if player.is_some_and(|state| state.config.render_dispatcher.is_some()) {
         // This is local rendering, not authorization or readiness for Discord.
         caps.push("local-render-jobs-v1".to_string());
@@ -3108,6 +3113,7 @@ mod tests {
         assert!(matches!(response, ureq::Error::Status(404, _)));
         let (_, health, _) = get(&format!("{origin}/v1/health"));
         assert!(!health.contains("local-render-jobs-v1"));
+        assert!(health.contains("replayer-open-v1"));
         disabled.stop();
 
         let bridge = start_on_ports_full(tmp.path().to_path_buf(), None, &[0], None, None,

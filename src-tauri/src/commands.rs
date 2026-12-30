@@ -109,6 +109,12 @@ pub fn open_monitor(app: AppHandle) {
 /// loopback port.
 #[tauri::command]
 pub fn open_replay_player(app: AppHandle) {
+    open_replay_player_at(app, None);
+}
+
+/// Like [`open_replay_player`], but opens `replay` (a name from `/v1/replays`)
+/// right away instead of the picker.
+pub fn open_replay_player_at(app: AppHandle, replay: Option<&str>) {
     use crate::BridgeState;
 
     let port = app
@@ -119,7 +125,7 @@ pub fn open_replay_player(app: AppHandle) {
         .as_ref()
         .map(|ab| ab.bridge.port());
     match port {
-        Some(port) => crate::navigate_to_replay_player(&app, port),
+        Some(port) => crate::navigate_to_replay_player(&app, port, replay),
         None => log::info!("player: no bridge"),
     }
 }
